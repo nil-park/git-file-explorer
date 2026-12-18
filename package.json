@@ -16,6 +16,26 @@
   "type": "commonjs",
   "main": "./out/extension.js",
   "contributes": {
+    "configuration": {
+      "title": "Git File Explorer",
+      "properties": {
+        "gitFileExplorer.enabled": {
+          "type": "boolean",
+          "default": false,
+          "scope": "window",
+          "description": "Enable Git File Explorer in this workspace."
+        },
+        "gitFileExplorer.include": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "window",
+          "description": "Glob patterns relative to the first workspace folder for additional files to display, including untracked and ignored files."
+        }
+      }
+    },
     "commands": [
       {
         "command": "gitFileExplorer.refresh",
@@ -25,10 +45,16 @@
       }
     ],
     "menus": {
+      "commandPalette": [
+        {
+          "command": "gitFileExplorer.refresh",
+          "when": "config.gitFileExplorer.enabled"
+        }
+      ],
       "view/title": [
         {
           "command": "gitFileExplorer.refresh",
-          "when": "view == gitFileExplorer",
+          "when": "view == gitFileExplorer && config.gitFileExplorer.enabled",
           "group": "navigation"
         }
       ]
@@ -38,6 +64,7 @@
         {
           "id": "gitFileExplorer",
           "name": "Git File Explorer",
+          "when": "config.gitFileExplorer.enabled",
           "visibility": "visible"
         }
       ]

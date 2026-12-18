@@ -1,18 +1,36 @@
 # Git File Explorer
 
-Git이 추적하는 파일만 VS Code Explorer의 별도 파일 트리에 표시하기 위한 확장 프로그램이다.
+Git이 추적하는 파일과 설정에서 지정한 예외 파일을 VS Code Explorer의 별도 파일 트리에 표시하기 위한 확장 프로그램이다.
 현재 개발 중이다.
 
 VS Code 1.107.0 이상과 이를 기반으로 하는 Antigravity IDE를 지원한다.
 
 ## 사용 방법
 
-- 폴더를 열면 Explorer의 Git File Explorer 뷰에 첫 번째 워크스페이스 폴더 아래에서 Git이 추적하는 파일이 트리로 표시된다.
+- 확장을 활성화하면 Explorer의 Git File Explorer 뷰에 첫 번째 워크스페이스 폴더 아래에서 Git이 추적하는 파일과 설정으로 지정한 예외 파일이 트리로 표시된다.
 - 파일을 클릭하면 편집기에서 열린다.
-- Git 인덱스가 변경되거나 편집기 창이 다시 포커스를 얻으면 추적 파일 목록을 자동으로 조회한다.
+- Git 인덱스가 변경되거나 편집기 창이 다시 포커스를 얻으면 파일 목록을 자동으로 조회한다.
 - 뷰 제목 옆의 새로고침 버튼을 눌러 직접 조회할 수도 있다.
-- 작업 트리에서만 삭제한 파일은 `git rm`이나 `git add`로 삭제 상태를 인덱스에 반영하기 전까지 트리에 남는다.
+- Git이 추적하는 파일을 작업 트리에서만 삭제하면 `git rm`이나 `git add`로 삭제 상태를 인덱스에 반영하기 전까지 트리에 남는다.
 - Git은 `PATH`에서 실행할 수 있어야 한다.
+
+## 설정
+
+기본적으로 확장은 비활성화되어 있다. 워크스페이스 설정인 `.vscode/settings.json`에 다음과 같이 설정을 추가하는 것을 권장한다.
+
+```json
+{
+  "gitFileExplorer.enabled": true,
+  "gitFileExplorer.include": [".config/app/**", "local-notes.md"]
+}
+```
+
+- `gitFileExplorer.enabled`는 확장 기능의 활성화 여부를 정하며 기본값은 `false`이다.
+- `gitFileExplorer.include`는 첫 번째 워크스페이스 폴더를 기준으로 사용할 VS Code glob의 배열이다. 기본값은 `[]`이다.
+  - Git으로 추적하지 않거나 무시하는 파일도 glob에 맞으면 표시한다. `files.exclude`와 `search.exclude` 설정은 적용하지 않는다.
+  - 예외 파일의 생성 및 삭제는 다음 조회에서 반영된다.
+- 설정 변경은 창을 새로고침하지 않아도 반영된다.
+- 홈 디렉터리처럼 큰 폴더에서 `**/`로 시작하는 glob을 쓰면 폴더 전체를 검색하므로 느릴 수 있다. `.config/app/**`처럼 검색 범위를 좁히는 것을 권장한다.
 
 ## 개발 방법
 
@@ -21,9 +39,3 @@ VS Code 1.107.0 이상과 이를 기반으로 하는 Antigravity IDE를 지원�
 - `make format`으로 포매팅, 자동 린트 수정 및 한국어 문체 검사를 실행한다(Python 3 필요).
 - `make test`로 포맷, 린트, 빌드 및 단위 테스트를 확인한다.
 - `make package`로 `dist/`에 설치 가능한 VSIX 파일을 생성한다.
-
-생성한 VSIX 파일을 설치하려면 다음 명령을 실행한다.
-
-```sh
-code --install-extension dist/git-file-explorer-0.0.1.vsix
-```
