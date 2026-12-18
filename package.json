@@ -16,6 +16,23 @@
   "type": "commonjs",
   "main": "./out/extension.js",
   "contributes": {
+    "commands": [
+      {
+        "command": "gitFileExplorer.refresh",
+        "title": "Refresh",
+        "category": "Git File Explorer",
+        "icon": "$(refresh)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "gitFileExplorer.refresh",
+          "when": "view == gitFileExplorer",
+          "group": "navigation"
+        }
+      ]
+    },
     "views": {
       "explorer": [
         {
@@ -33,6 +50,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write --no-error-on-unmatched-pattern \"**/*.{md,json,jsonc,yml,yaml,ts,js,mjs,cjs}\"",
     "format:check": "prettier --check --no-error-on-unmatched-pattern \"**/*.{md,json,jsonc,yml,yaml,ts,js,mjs,cjs}\"",
+    "test": "npm run build && node --test \"test/**/*.test.mjs\"",
     "package": "node -e \"require('node:fs').mkdirSync('dist', { recursive: true })\" && vsce package --out dist",
     "vscode:prepublish": "npm run build"
   },

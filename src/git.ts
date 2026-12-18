@@ -1,0 +1,40 @@
+import { spawn } from "node:child_process";
+import { resolve as resolvePath } from "node:path";
+
+export function listTrackedFiles(directory: string): Promise<string[]> {
+  return new Promise((resolve, reject) => {
+    // Use the extension directory for executable lookup so the opened folder cannot shadow Git on Windows.
+    const git = spawn(
+      "git",
+      ["-C", resolvePath(directory), "ls-files", "--cached", "-z"],
+      {
+        cwd: __dirname,
+        env: { ...process.env, LC_ALL: "C" },
+        stdio: ["ignore", "pipe", "pipe"],
+        windowsHide: true,
+      },
+    );
+    let stdout = "";
+    let stderr = "";
+
+    git.stdout.setEncoding("utf8").on("data", (chunk: string) => {
+      stdout += chunk;
+    });
+    git.stderr.setEncoding("utf8").on("data", (chunk: string) => {
+      stderr += chunk;
+    });
+    git.once("error", (error) => {
+      reject(new Error(`Could not start Git: ${error.message}`));
+    });
+    git.once("close", (code) => {
+      if (code === 0) {
+        resolve(stdout.split("\0").filter((path) => path.length > 0));
+      } else if (stderr.includes("not a git repository")) {
+        reject(new Error("The folder is not in a Git repository."));
+      } else {
+        const detail = stderr.trim().split(/\r?\n/, 1)[0];
+        reject(new Error(detail ? `Git failed: ${detail}` : "Git failed."));
+      }
+    });
+  });
+}

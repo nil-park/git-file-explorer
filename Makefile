@@ -21,8 +21,8 @@ test:
 	@npm run format:check
 	@printf "\n$(BG_YELLOW)$(FG_BLACK)$(FG_BOLD) eslint $(RESET)\n"
 	@npm run lint
-	@printf "\n$(BG_GREEN)$(FG_WHITE)$(FG_BOLD) build $(RESET)\n"
-	@npm run build
+	@printf "\n$(BG_GREEN)$(FG_WHITE)$(FG_BOLD) build and test $(RESET)\n"
+	@npm test
 
 package:
 	@printf "\n$(BG_GREEN)$(FG_WHITE)$(FG_BOLD) vsce package $(RESET)\n"
