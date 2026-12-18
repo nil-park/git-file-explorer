@@ -1,0 +1,38 @@
+{
+  "name": "git-file-explorer",
+  "displayName": "Git File Explorer",
+  "description": "Explore Git-tracked files in VS Code.",
+  "version": "0.0.1",
+  "publisher": "nil-park",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nil-park/git-file-explorer.git"
+  },
+  "engines": {
+    "vscode": "^1.146.0",
+    "node": "22.x"
+  },
+  "type": "commonjs",
+  "main": "./out/extension.js",
+  "contributes": {
+    "views": {
+      "explorer": [
+        {
+          "id": "gitFileExplorer",
+          "name": "Git File Explorer",
+          "visibility": "visible"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "watch": "tsc -p . --watch"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/vscode": "1.146.0",
+    "typescript": "^6.0.3"
+  }
+}
