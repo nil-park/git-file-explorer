@@ -1,0 +1,23 @@
+FG_BOLD := \033[1m
+FG_BLACK := \033[30m
+FG_WHITE := \033[97m
+BG_GREEN := \033[42m
+BG_YELLOW := \033[43m
+BG_BLUE := \033[44m
+RESET := \033[0m
+
+.PHONY: format test
+
+format:
+	@printf "\n$(BG_BLUE)$(FG_WHITE)$(FG_BOLD) prettier $(RESET)\n"
+	@npm run format
+	@printf "\n$(BG_YELLOW)$(FG_BLACK)$(FG_BOLD) eslint --fix $(RESET)\n"
+	@npm run lint:fix
+
+test:
+	@printf "\n$(BG_BLUE)$(FG_WHITE)$(FG_BOLD) prettier --check $(RESET)\n"
+	@npm run format:check
+	@printf "\n$(BG_YELLOW)$(FG_BLACK)$(FG_BOLD) eslint $(RESET)\n"
+	@npm run lint
+	@printf "\n$(BG_GREEN)$(FG_WHITE)$(FG_BOLD) build $(RESET)\n"
+	@npm run build

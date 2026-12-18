@@ -1,0 +1,9 @@
+# Build outputs
+out/
+
+# Local / tooling
+.refs/
+.spec-docs/
+
+# Non-formatted
+package-lock.json

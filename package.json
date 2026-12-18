@@ -28,11 +28,19 @@
   },
   "scripts": {
     "build": "tsc -p .",
-    "watch": "tsc -p . --watch"
+    "watch": "tsc -p . --watch",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write --no-error-on-unmatched-pattern \"**/*.{md,json,jsonc,yml,yaml,ts,js,mjs,cjs}\"",
+    "format:check": "prettier --check --no-error-on-unmatched-pattern \"**/*.{md,json,jsonc,yml,yaml,ts,js,mjs,cjs}\""
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.0",
     "@types/node": "^24.19.5",
     "@types/vscode": "1.146.0",
-    "typescript": "^6.0.3"
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0"
   }
 }
