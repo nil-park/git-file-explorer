@@ -13,6 +13,8 @@ format:
 	@npm run format
 	@printf "\n$(BG_YELLOW)$(FG_BLACK)$(FG_BOLD) eslint --fix $(RESET)\n"
 	@npm run lint:fix
+	@printf "\n$(BG_YELLOW)$(FG_BLACK)$(FG_BOLD) anti-claudeism $(RESET)\n"
+	@python3 scripts/anti-claudeism/anti_claudeism.py -r . --project-dict scripts/anti-claudeism/project-dictionary.json --check-unused-quotes
 
 test:
 	@printf "\n$(BG_BLUE)$(FG_WHITE)$(FG_BOLD) prettier --check $(RESET)\n"
