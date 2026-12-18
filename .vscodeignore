@@ -1,0 +1,8 @@
+**/*
+!package.json
+!README.md
+!LICENSE
+!out/extension.js
+
+.refs/**
+.spec-docs/**

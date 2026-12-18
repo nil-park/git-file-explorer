@@ -6,7 +6,7 @@ BG_YELLOW := \033[43m
 BG_BLUE := \033[44m
 RESET := \033[0m
 
-.PHONY: format test
+.PHONY: format test package
 
 format:
 	@printf "\n$(BG_BLUE)$(FG_WHITE)$(FG_BOLD) prettier $(RESET)\n"
@@ -21,3 +21,7 @@ test:
 	@npm run lint
 	@printf "\n$(BG_GREEN)$(FG_WHITE)$(FG_BOLD) build $(RESET)\n"
 	@npm run build
+
+package:
+	@printf "\n$(BG_GREEN)$(FG_WHITE)$(FG_BOLD) vsce package $(RESET)\n"
+	@npm run package
