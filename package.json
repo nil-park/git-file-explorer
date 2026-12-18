@@ -33,7 +33,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write --no-error-on-unmatched-pattern \"**/*.{md,json,jsonc,yml,yaml,ts,js,mjs,cjs}\"",
     "format:check": "prettier --check --no-error-on-unmatched-pattern \"**/*.{md,json,jsonc,yml,yaml,ts,js,mjs,cjs}\"",
-    "package": "vsce package",
+    "package": "node -e \"require('node:fs').mkdirSync('dist', { recursive: true })\" && vsce package --out dist",
     "vscode:prepublish": "npm run build"
   },
   "devDependencies": {
