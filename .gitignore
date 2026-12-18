@@ -1,0 +1,5 @@
+/.refs/
+/.spec-docs/
+node_modules/
+/out/
+*.vsix
