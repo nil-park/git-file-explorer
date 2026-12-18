@@ -1,19 +1,30 @@
 import { spawn } from "node:child_process";
 import { resolve as resolvePath } from "node:path";
 
-export function listTrackedFiles(directory: string): Promise<string[]> {
+export async function listTrackedFiles(directory: string): Promise<string[]> {
+  const output = await runGit(directory, ["ls-files", "--cached", "-z"]);
+  return output.split("\0").filter((path) => path.length > 0);
+}
+
+export async function getIndexPath(directory: string): Promise<string> {
+  const output = await runGit(directory, [
+    "rev-parse",
+    "--path-format=absolute",
+    "--git-path",
+    "index",
+  ]);
+  return output.replace(/\r?\n$/, "");
+}
+
+function runGit(directory: string, args: string[]): Promise<string> {
   return new Promise((resolve, reject) => {
     // Use the extension directory for executable lookup so the opened folder cannot shadow Git on Windows.
-    const git = spawn(
-      "git",
-      ["-C", resolvePath(directory), "ls-files", "--cached", "-z"],
-      {
-        cwd: __dirname,
-        env: { ...process.env, LC_ALL: "C" },
-        stdio: ["ignore", "pipe", "pipe"],
-        windowsHide: true,
-      },
-    );
+    const git = spawn("git", ["-C", resolvePath(directory), ...args], {
+      cwd: __dirname,
+      env: { ...process.env, LC_ALL: "C" },
+      stdio: ["ignore", "pipe", "pipe"],
+      windowsHide: true,
+    });
     let stdout = "";
     let stderr = "";
 
@@ -28,7 +39,7 @@ export function listTrackedFiles(directory: string): Promise<string[]> {
     });
     git.once("close", (code) => {
       if (code === 0) {
-        resolve(stdout.split("\0").filter((path) => path.length > 0));
+        resolve(stdout);
       } else if (stderr.includes("not a git repository")) {
         reject(new Error("The folder is not in a Git repository."));
       } else {
