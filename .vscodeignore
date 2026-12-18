@@ -2,7 +2,7 @@
 !package.json
 !README.md
 !LICENSE
-!out/extension.js
+!out/**/*.js
 
 .refs/**
 .spec-docs/**
