@@ -1,4 +1,9 @@
 import * as vscode from "vscode";
+import {
+  formatAbsolutePath,
+  formatBashAbsolutePath,
+  formatRelativePath,
+} from "./copy-path";
 import { getIndexPath, listTrackedFiles } from "./git";
 import { toIncludedPath } from "./include-path";
 import { IndexWatcher } from "./index-watcher";
@@ -199,6 +204,31 @@ export function activate(context: vscode.ExtensionContext): void {
     view,
     vscode.commands.registerCommand("gitFileExplorer.refresh", () =>
       refresh("manual"),
+    ),
+    vscode.commands.registerCommand(
+      "gitFileExplorer.copyPath",
+      (entry: TreeEntry) => {
+        const uri = vscode.Uri.joinPath(entry.root, entry.node.path);
+        return vscode.env.clipboard.writeText(formatAbsolutePath(uri.fsPath));
+      },
+    ),
+    vscode.commands.registerCommand(
+      "gitFileExplorer.copyRelativePath",
+      (entry: TreeEntry) =>
+        vscode.env.clipboard.writeText(formatRelativePath(entry.node.path)),
+    ),
+    vscode.commands.registerCommand(
+      "gitFileExplorer.copyPathBash",
+      (entry: TreeEntry) => {
+        const uri = vscode.Uri.joinPath(entry.root, entry.node.path);
+        return vscode.env.clipboard.writeText(
+          formatBashAbsolutePath(uri.fsPath),
+        );
+      },
+    ),
+    vscode.commands.registerCommand(
+      "gitFileExplorer.copyRelativePathBash",
+      (entry: TreeEntry) => vscode.env.clipboard.writeText(entry.node.path),
     ),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration("gitFileExplorer")) {

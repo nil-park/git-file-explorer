@@ -42,6 +42,26 @@
         "title": "Refresh",
         "category": "Git File Explorer",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "gitFileExplorer.copyPath",
+        "title": "Copy Path",
+        "category": "Git File Explorer"
+      },
+      {
+        "command": "gitFileExplorer.copyRelativePath",
+        "title": "Copy Relative Path",
+        "category": "Git File Explorer"
+      },
+      {
+        "command": "gitFileExplorer.copyPathBash",
+        "title": "Copy Path (Bash)",
+        "category": "Git File Explorer"
+      },
+      {
+        "command": "gitFileExplorer.copyRelativePathBash",
+        "title": "Copy Relative Path (Bash)",
+        "category": "Git File Explorer"
       }
     ],
     "menus": {
@@ -49,6 +69,22 @@
         {
           "command": "gitFileExplorer.refresh",
           "when": "config.gitFileExplorer.enabled"
+        },
+        {
+          "command": "gitFileExplorer.copyPath",
+          "when": "false"
+        },
+        {
+          "command": "gitFileExplorer.copyRelativePath",
+          "when": "false"
+        },
+        {
+          "command": "gitFileExplorer.copyPathBash",
+          "when": "false"
+        },
+        {
+          "command": "gitFileExplorer.copyRelativePathBash",
+          "when": "false"
         }
       ],
       "view/title": [
@@ -56,6 +92,28 @@
           "command": "gitFileExplorer.refresh",
           "when": "view == gitFileExplorer && config.gitFileExplorer.enabled",
           "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "gitFileExplorer.copyPath",
+          "when": "view == gitFileExplorer && config.gitFileExplorer.enabled",
+          "group": "6_copypath@1"
+        },
+        {
+          "command": "gitFileExplorer.copyRelativePath",
+          "when": "view == gitFileExplorer && config.gitFileExplorer.enabled",
+          "group": "6_copypath@2"
+        },
+        {
+          "command": "gitFileExplorer.copyPathBash",
+          "when": "view == gitFileExplorer && config.gitFileExplorer.enabled && isWindows",
+          "group": "6_copypath@3"
+        },
+        {
+          "command": "gitFileExplorer.copyRelativePathBash",
+          "when": "view == gitFileExplorer && config.gitFileExplorer.enabled && isWindows",
+          "group": "6_copypath@4"
         }
       ]
     },
