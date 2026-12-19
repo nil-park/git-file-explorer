@@ -4,6 +4,7 @@ import {
   formatBashAbsolutePath,
   formatRelativePath,
 } from "./copy-path";
+import { copyEntry, pasteEntries } from "./file-actions";
 import { getIndexPath, listTrackedFiles } from "./git";
 import { toIncludedPath } from "./include-path";
 import { IndexWatcher } from "./index-watcher";
@@ -204,6 +205,14 @@ export function activate(context: vscode.ExtensionContext): void {
     view,
     vscode.commands.registerCommand("gitFileExplorer.refresh", () =>
       refresh("manual"),
+    ),
+    vscode.commands.registerCommand(
+      "gitFileExplorer.copy",
+      (entry: TreeEntry) => copyEntry(entry),
+    ),
+    vscode.commands.registerCommand(
+      "gitFileExplorer.paste",
+      (entry: TreeEntry) => pasteEntries(entry, () => refresh("manual")),
     ),
     vscode.commands.registerCommand(
       "gitFileExplorer.copyPath",

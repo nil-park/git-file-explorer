@@ -44,6 +44,16 @@
         "icon": "$(refresh)"
       },
       {
+        "command": "gitFileExplorer.copy",
+        "title": "Copy",
+        "category": "Git File Explorer"
+      },
+      {
+        "command": "gitFileExplorer.paste",
+        "title": "Paste",
+        "category": "Git File Explorer"
+      },
+      {
         "command": "gitFileExplorer.copyPath",
         "title": "Copy Path",
         "category": "Git File Explorer"
@@ -71,6 +81,14 @@
           "when": "config.gitFileExplorer.enabled"
         },
         {
+          "command": "gitFileExplorer.copy",
+          "when": "false"
+        },
+        {
+          "command": "gitFileExplorer.paste",
+          "when": "false"
+        },
+        {
           "command": "gitFileExplorer.copyPath",
           "when": "false"
         },
@@ -96,6 +114,16 @@
       ],
       "view/item/context": [
         {
+          "command": "gitFileExplorer.copy",
+          "when": "view == gitFileExplorer && config.gitFileExplorer.enabled && isWindows && !remoteName",
+          "group": "5_cutcopypaste@1"
+        },
+        {
+          "command": "gitFileExplorer.paste",
+          "when": "view == gitFileExplorer && config.gitFileExplorer.enabled && isWindows && !remoteName",
+          "group": "5_cutcopypaste@2"
+        },
+        {
           "command": "gitFileExplorer.copyPath",
           "when": "view == gitFileExplorer && config.gitFileExplorer.enabled",
           "group": "6_copypath@1"
@@ -107,12 +135,12 @@
         },
         {
           "command": "gitFileExplorer.copyPathBash",
-          "when": "view == gitFileExplorer && config.gitFileExplorer.enabled && isWindows",
+          "when": "view == gitFileExplorer && config.gitFileExplorer.enabled && isWindows && !remoteName",
           "group": "6_copypath@3"
         },
         {
           "command": "gitFileExplorer.copyRelativePathBash",
-          "when": "view == gitFileExplorer && config.gitFileExplorer.enabled && isWindows",
+          "when": "view == gitFileExplorer && config.gitFileExplorer.enabled && isWindows && !remoteName",
           "group": "6_copypath@4"
         }
       ]

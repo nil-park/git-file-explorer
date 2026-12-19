@@ -23,9 +23,13 @@ VS Code 1.107.0 이상과 이를 기반으로 하는 Antigravity IDE를 지원�
 - 파일을 클릭하면 편집기에서 열린다.
 - 파일이나 폴더를 우클릭해 절대 경로(`Copy Path`)나 상대 경로(`Copy Relative Path`)를 복사할 수 있다.
   - 상대 경로는 첫 번째 워크스페이스 폴더를 기준으로 한다.
-  - Windows에서는 Git Bash용 명령 두 개를 추가로 제공한다.
+  - Windows 로컬 창에서는 Git Bash용 명령 두 개를 추가로 제공한다.
     - `Copy Path (Bash)`는 `/c/Git/app/src/main.ts` 형식으로 복사한다.
     - `Copy Relative Path (Bash)`는 `src/main.ts` 형식으로 복사한다.
+- Windows 로컬 창에서는 파일이나 폴더를 우클릭해 복사(`Copy`)하고 붙여넣을(`Paste`) 수 있다.
+  - Windows 탐색기나 다른 VS Code 창의 기본 Explorer와도 파일을 주고받을 수 있다.
+  - 이름이 겹치면 덮어쓰지 않고 `a copy.txt`처럼 새 이름으로 저장한다.
+  - 붙여넣은 파일은 `git add`를 하거나 예외 파일로 지정하기 전까지 트리에 보이지 않는다.
 - Git 인덱스가 변경되거나 편집기 창이 다시 포커스를 얻으면 파일 목록을 자동으로 조회한다.
 - 뷰 제목 옆의 새로고침 버튼을 눌러 직접 조회할 수도 있다.
 - Git이 추적하는 파일을 작업 트리에서만 삭제하면 `git rm`이나 `git add`로 삭제 상태를 인덱스에 반영하기 전까지 트리에 남는다.
