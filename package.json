@@ -32,7 +32,7 @@
           },
           "default": [],
           "scope": "window",
-          "description": "Glob patterns relative to the first workspace folder for additional files to display, including untracked and ignored files."
+          "description": "Glob patterns relative to the first workspace folder for additional files to display, including untracked and ignored files. Files under .vscode are always displayed."
         }
       }
     },

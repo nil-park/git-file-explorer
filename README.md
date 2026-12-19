@@ -49,9 +49,10 @@ VS Code 1.107.0 이상과 이를 기반으로 하는 Antigravity IDE를 지원�
 - `gitFileExplorer.enabled`는 확장 기능의 활성화 여부를 정하며 기본값은 `false`이다.
 - `gitFileExplorer.include`는 첫 번째 워크스페이스 폴더를 기준으로 사용할 VS Code glob의 배열이다. 기본값은 `[]`이다.
   - Git으로 추적하지 않거나 무시하는 파일도 glob에 맞으면 표시한다. `files.exclude`와 `search.exclude` 설정은 적용하지 않는다.
+  - `.vscode` 아래의 파일은 이 설정에 적지 않아도 항상 표시한다.
   - 예외 파일의 생성 및 삭제는 다음 조회에서 반영된다.
 - 설정 변경은 창을 새로고침하지 않아도 반영된다.
-- 홈 디렉터리처럼 큰 폴더에서 `**/`로 시작하는 glob을 쓰면 폴더 전체를 검색하므로 느릴 수 있다. `.config/app/**`처럼 검색 범위를 좁히는 것을 권장한다.
+- `**/settings.json`이나 `*.md`처럼 폴더 이름으로 시작하지 않는 glob은 첫 번째 워크스페이스 폴더 전체를 검색한다. 홈 디렉터리처럼 큰 폴더에서는 느리므로 `.config/app/**`나 `local-notes.md`처럼 폴더나 파일을 지정하는 것을 권장한다.
 
 ## 개발 방법
 

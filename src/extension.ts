@@ -6,9 +6,11 @@ import {
 } from "./copy-path";
 import { copyEntry, pasteEntries } from "./file-actions";
 import { getIndexPath, listTrackedFiles } from "./git";
-import { toIncludedPath } from "./include-path";
+import { findIncludedFiles } from "./include-search";
 import { IndexWatcher } from "./index-watcher";
 import { buildTree, type TreeNode } from "./tree";
+
+const ALWAYS_INCLUDED_PATTERN = ".vscode/**";
 
 interface TreeEntry {
   node: TreeNode;
@@ -21,6 +23,8 @@ export function activate(context: vscode.ExtensionContext): void {
   let refreshId = 0;
   let displayedRoot: string | undefined;
   let displayedPaths = new Set<string>();
+  let cachedIncludedRoot: string | undefined;
+  let cachedIncludedPaths = new Map<string, string[]>();
   let watchedRoot: string | undefined;
   let disposed = false;
   let enabled = false;
@@ -73,6 +77,38 @@ export function activate(context: vscode.ExtensionContext): void {
     activeSearch = undefined;
   }
 
+  function mergePaths(
+    tracked: Set<string>,
+    included: Map<string, string[]>,
+  ): Set<string> {
+    const merged = new Set(tracked);
+    for (const found of included.values()) {
+      for (const path of found) {
+        merged.add(path);
+      }
+    }
+    return merged;
+  }
+
+  function updateTree(
+    nextRoot: vscode.Uri | undefined,
+    nextRootKey: string | undefined,
+    nextPaths: Set<string>,
+  ): void {
+    if (
+      displayedRoot !== nextRootKey ||
+      displayedPaths.size !== nextPaths.size ||
+      [...nextPaths].some((path) => !displayedPaths.has(path))
+    ) {
+      roots = nextRoot
+        ? buildTree([...nextPaths]).map((node) => ({ node, root: nextRoot }))
+        : [];
+      displayedRoot = nextRootKey;
+      displayedPaths = nextPaths;
+      changes.fire();
+    }
+  }
+
   async function refresh(
     source: "manual" | "focus" | "index" | "configuration",
   ): Promise<void> {
@@ -84,8 +120,13 @@ export function activate(context: vscode.ExtensionContext): void {
     const root = vscode.workspace.workspaceFolders?.[0]?.uri;
     const rootKey = root?.toString();
     const patterns = include;
-    let paths = new Set<string>();
+    let trackedPaths = new Set<string>();
     let message: string | undefined;
+
+    if (cachedIncludedRoot !== rootKey) {
+      cachedIncludedRoot = rootKey;
+      cachedIncludedPaths = new Map();
+    }
 
     if (source !== "index" || watchedRoot !== rootKey) {
       watcher.start(undefined);
@@ -106,76 +147,107 @@ export function activate(context: vscode.ExtensionContext): void {
 
     if (!root) {
       message = "Open a folder to browse tracked files.";
-    } else {
-      if (source === "manual") {
-        view.message = "Loading tracked files...";
+      if (view.message !== message) {
+        view.message = message;
       }
-      try {
-        paths = new Set(await listTrackedFiles(root.fsPath));
-      } catch (error) {
-        message = error instanceof Error ? error.message : String(error);
-      }
+      updateTree(undefined, undefined, new Set());
+      return;
+    }
 
-      if (disposed || !enabled || id !== refreshId) {
-        return;
-      }
-      if (patterns.length > 0) {
-        const search = new vscode.CancellationTokenSource();
-        activeSearch = search;
-        try {
-          const result = await findIncludedFiles(root, patterns, search.token);
-          for (const path of result.paths) {
-            paths.add(path);
-          }
-          if (result.message) {
-            message = message
-              ? `${message}\n${result.message}`
-              : result.message;
-          }
-        } finally {
-          if (activeSearch === search) {
-            activeSearch = undefined;
-            search.dispose();
-          }
-        }
-      }
+    if (source === "manual") {
+      view.message = "Loading tracked files...";
+    }
+    try {
+      trackedPaths = new Set(await listTrackedFiles(root.fsPath));
+    } catch (error) {
+      message = error instanceof Error ? error.message : String(error);
+    }
 
-      if (!message && paths.size === 0) {
-        message =
-          patterns.length > 0
-            ? "No tracked or included files."
-            : "No tracked files.";
+    if (disposed || !enabled || id !== refreshId) {
+      return;
+    }
+    if (message !== undefined) {
+      if (view.message !== message) {
+        view.message = message;
+      }
+    } else if (source === "manual") {
+      view.message = undefined;
+    }
+    updateTree(root, rootKey, mergePaths(trackedPaths, cachedIncludedPaths));
+
+    const pendingIncludedPaths = new Map<string, string[]>();
+    const search = new vscode.CancellationTokenSource();
+    activeSearch = search;
+    let searchMessage: string | undefined;
+    try {
+      searchMessage = await findIncludedFiles(
+        root,
+        patterns,
+        search.token,
+        (pattern, found) => {
+          if (disposed || !enabled || id !== refreshId) {
+            return;
+          }
+          pendingIncludedPaths.set(pattern, found);
+          if (found.length > 0) {
+            const existing = cachedIncludedPaths.get(pattern) ?? [];
+            cachedIncludedPaths.set(pattern, [
+              ...new Set([...existing, ...found]),
+            ]);
+            updateTree(
+              root,
+              rootKey,
+              mergePaths(trackedPaths, cachedIncludedPaths),
+            );
+          }
+        },
+      );
+    } finally {
+      if (activeSearch === search) {
+        activeSearch = undefined;
+        search.dispose();
       }
     }
 
     if (disposed || !enabled || id !== refreshId) {
       return;
     }
+    if (searchMessage) {
+      message = message ? `${message}\n${searchMessage}` : searchMessage;
+    }
+    cachedIncludedPaths = pendingIncludedPaths;
+    const finalPaths = mergePaths(trackedPaths, cachedIncludedPaths);
+    if (!message && finalPaths.size === 0) {
+      message = "No tracked or included files.";
+    }
     if (view.message !== message) {
       view.message = message;
     }
-    if (
-      displayedRoot !== rootKey ||
-      displayedPaths.size !== paths.size ||
-      [...paths].some((path) => !displayedPaths.has(path))
-    ) {
-      roots = root ? buildTree([...paths]).map((node) => ({ node, root })) : [];
-      displayedRoot = rootKey;
-      displayedPaths = paths;
-      changes.fire();
-    }
+    updateTree(root, rootKey, finalPaths);
   }
 
   function applyConfiguration(): void {
     const configuration = vscode.workspace.getConfiguration("gitFileExplorer");
     enabled = configuration.get<boolean>("enabled", false) === true;
     const configuredInclude = configuration.get<unknown>("include", []);
-    include = Array.isArray(configuredInclude)
+    const configured = Array.isArray(configuredInclude)
       ? configuredInclude.filter(
           (pattern): pattern is string =>
             typeof pattern === "string" && pattern.length > 0,
         )
       : [];
+    include = [
+      ALWAYS_INCLUDED_PATTERN,
+      ...new Set(
+        configured.filter((pattern) => pattern !== ALWAYS_INCLUDED_PATTERN),
+      ),
+    ];
+    const activePatterns = new Set(include);
+    for (const pattern of cachedIncludedPaths.keys()) {
+      if (!activePatterns.has(pattern)) {
+        cachedIncludedPaths.delete(pattern);
+      }
+    }
 
     if (enabled) {
       void refresh("configuration");
@@ -186,6 +258,8 @@ export function activate(context: vscode.ExtensionContext): void {
       watchedRoot = undefined;
       displayedRoot = undefined;
       displayedPaths = new Set();
+      cachedIncludedRoot = undefined;
+      cachedIncludedPaths = new Map();
       view.message = undefined;
       if (roots.length > 0) {
         roots = [];
@@ -252,43 +326,4 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
   );
   applyConfiguration();
-}
-
-async function findIncludedFiles(
-  root: vscode.Uri,
-  patterns: string[],
-  token: vscode.CancellationToken,
-): Promise<{ paths: Set<string>; message?: string }> {
-  const paths = new Set<string>();
-  let message: string | undefined;
-
-  for (const pattern of patterns) {
-    if (token.isCancellationRequested) {
-      break;
-    }
-    try {
-      const files = await vscode.workspace.findFiles(
-        new vscode.RelativePattern(root, pattern),
-        null,
-        undefined,
-        token,
-      );
-      if (token.isCancellationRequested) {
-        break;
-      }
-      for (const file of files) {
-        if (file.scheme === root.scheme && file.authority === root.authority) {
-          const path = toIncludedPath(root.fsPath, file.fsPath);
-          if (path !== undefined) {
-            paths.add(path);
-          }
-        }
-      }
-    } catch (error) {
-      const detail = error instanceof Error ? error.message : String(error);
-      message ??= `Included file search failed (${pattern}): ${detail}`;
-    }
-  }
-
-  return { paths, message };
 }
