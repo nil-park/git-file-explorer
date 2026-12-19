@@ -2,7 +2,7 @@
   "name": "git-file-explorer",
   "displayName": "Git File Explorer",
   "description": "Explore Git-tracked files in VS Code.",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "publisher": "nil-park",
   "license": "MIT",
   "repository": {
